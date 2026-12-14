@@ -1,26 +1,25 @@
 # HN Wind Tunnel
 
-I use this prompt-only Agent Skill to blind-test a Show HN draft offline against 50 real Show HN posts.
+I use this prompt-only Agent Skill to test a Show HN draft against 50 real submissions. An offline judge ranks the entries by likely reader interest and explains why readers might click or hesitate.
 
-## What happened when I tried it
+## How I run the blind test
 
-I started with 50 real submissions and left my draft out. The three biggest hits had **638, 434, and 351 points**. The blind judge put two of them in its top three and all three in its top five.
+1. **Collect two batches.** I query [HN Search](https://hn.algolia.com/api/v1/search_by_date?tags=show_hn) for Show HN posts 3–14 days old, newest first. I take 50 consecutive unique posts for calibration and reserve the next 50 for testing. I keep low-scoring and link-only posts.
+2. **Anonymize and shuffle.** I strip scores, comment counts, authors, links, IDs, and dates. I shuffle the entries, number them, and keep the key private. The judge sees only labels, titles, and body text.
+3. **Calibrate first.** Before the first round, I set a target for the three highest-scoring posts. At least two must rank in the top three and all three in the top five. I run this round without a draft and stop if the judge misses the target.
+4. **Test the draft.** I mix it into the second batch, anonymize and shuffle again, and use the same model, prompt, and formatting. I check the draft's overall and category ranks, revise one thing, and reshuffle for each retest.
 
-A random ranking would put all three in the top five about **0.05%** of the time (10 possible sets of positions out of 19,600). That's one calibration run. I don't know how well it generalizes.
+Every round, including calibration, uses a fresh, stateless offline judge. I lock the ranking and audit the full tool history before revealing the key. I reject a round if the judge attempts network access or unauthorized reads, remembers an outcome, or leaves gaps in the logs or ranking.
 
-I then mixed my draft into a different batch of 50 consecutive Show HN posts. Across three rounds of edits, it moved from **30th to 14th to 8th**.
+## Calibration results
 
-The reality check came when I sorted the real posts by points. Places 6–10 had just **5–9 points**. That's the steep end of the Show HN power law in practice. Even a top-ten finish can mean little traffic and few signups. I use the ranking to spot unclear writing, and I keep the product's positioning intact.
+In one batch of 50, the three highest-scoring posts earned **638, 434, and 351 points**. The judge ranked them **1st, 5th, and 2nd**, respectively. That put **two in the top three** and **all three in the top five**.
 
-## How it works
+![The three highest-scoring Show HN posts ranked 1st, 2nd, and 5th in the blind test.](assets/hn-wind-tunnel-accuracy.png)
 
-1. Collect 50 consecutive Show HN posts from [HN Search](https://hn.algolia.com/api), usually 3–14 days old. Store the results privately.
-2. Strip scores, comment counts, IDs, authors, links, and dates. Shuffle and assign random labels. Keep the key separate.
-3. Calibrate on real posts alone. Check whether the judge picked out the biggest hits before mixing drafts into a second pool.
-4. Have a fresh, stateless judge rank the anonymous entries offline. Audit every tool call before revealing the key. Reject any round with network access, unauthorized reads, or an incomplete audit trail.
-5. Compare overall and category ranks with actual point ranges. Read the judge's objections, revise one thing, and reshuffle.
+A random ranking would put all three in the top five about **0.05%** of the time (10 of 19,600 possible sets of positions). One run tells me little about how often the judge will repeat that result.
 
-## Try it
+## Install and use
 
 Point your agent at [SKILL.md](SKILL.md) directly, or copy it to one of these project paths.
 
